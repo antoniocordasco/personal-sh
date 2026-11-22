@@ -41,3 +41,20 @@ example
 # generated native folders
 /ios
 /android
+
+# env files (may contain secrets)
+.env
+.env.*
+!.env.example
+
+# build artifacts
+*.apk
+*.aab
+*.ipa
+build/
+coverage/
+
+# editors / local tool settings
+.idea/
+.claude/settings.local.json
+*.log
