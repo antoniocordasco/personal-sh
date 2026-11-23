@@ -3,6 +3,7 @@ import { Image } from 'expo-image';
 import { Platform, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { AuthPanel } from '@/components/auth-panel';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { WebBadge } from '@/components/web-badge';
@@ -39,13 +40,15 @@ export default function HomeScreen() {
             contentFit="contain"
           />
           <ThemedText type="title" style={styles.title}>
-            Welcome to Personal SH
+            Welcome to your Personal Stylist
           </ThemedText>
           <ThemedText style={styles.lorem}>
             Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor
            
           </ThemedText>
         </ThemedView>
+
+        <AuthPanel />
 
         {Platform.OS === 'web' && <WebBadge />}
       </SafeAreaView>
