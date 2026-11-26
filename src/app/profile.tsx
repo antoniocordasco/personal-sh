@@ -40,14 +40,14 @@ type ClothingStyle = (typeof STYLES)[number][0];
 type Sex = (typeof SEXES)[number][0];
 
 type Profile = {
-  style: ClothingStyle | null;
+  styles: ClothingStyle[];
   sex: Sex | null;
   heightCm: number | null;
   weightKg: number | null;
   age: number | null;
 };
 
-const PROFILE_FIELDS = 'style sex heightCm weightKg age';
+const PROFILE_FIELDS = 'styles sex heightCm weightKg age';
 const PROFILE_QUERY = `{ me { ${PROFILE_FIELDS} } }`;
 const UPDATE_PROFILE = `mutation UpdateProfile($input: ProfileInput!) {
   updateProfile(input: $input) { ${PROFILE_FIELDS} }
@@ -90,7 +90,7 @@ export default function ProfileScreen() {
   const insets = useSafeAreaInsets();
 
   const [loaded, setLoaded] = useState(false);
-  const [style, setStyle] = useState<ClothingStyle | null>(null);
+  const [clothingStyles, setClothingStyles] = useState<ClothingStyle[]>([]);
   const [sex, setSex] = useState<Sex | null>(null);
   const [numbers, setNumbers] = useState<NumberText>({ age: '', heightCm: '', weightKg: '' });
   const [saving, setSaving] = useState(false);
@@ -99,7 +99,7 @@ export default function ProfileScreen() {
   const getAccessToken = async () => (await getCredentials()).accessToken;
 
   const showProfile = (p: Profile) => {
-    setStyle(p.style);
+    setClothingStyles(p.styles);
     setSex(p.sex);
     setNumbers({ age: toText(p.age), heightCm: toText(p.heightCm), weightKg: toText(p.weightKg) });
   };
@@ -135,7 +135,7 @@ export default function ProfileScreen() {
       const { updateProfile } = await graphql<{ updateProfile: Profile }>(
         getAccessToken,
         UPDATE_PROFILE,
-        { input: { style, sex, ...parsed } },
+        { input: { styles: clothingStyles, sex, ...parsed } },
       );
       showProfile(updateProfile);
       setMessage({ text: 'Profile saved ✓', isError: false });
@@ -178,12 +178,24 @@ export default function ProfileScreen() {
           <ActivityIndicator />
         ) : (
           <>
-            <Section title="Clothing style">
-              <Chips options={STYLES} value={style} onChange={setStyle} />
+            <Section title="Clothing style" hint="Pick as many as you like">
+              <Chips
+                options={STYLES}
+                selected={clothingStyles}
+                onToggle={(key) =>
+                  setClothingStyles((prev) =>
+                    prev.includes(key) ? prev.filter((s) => s !== key) : [...prev, key],
+                  )
+                }
+              />
             </Section>
 
             <Section title="Sex">
-              <Chips options={SEXES} value={sex} onChange={setSex} />
+              <Chips
+                options={SEXES}
+                selected={sex ? [sex] : []}
+                onToggle={(key) => setSex((prev) => (prev === key ? null : key))}
+              />
             </Section>
 
             {(Object.keys(NUMBER_FIELDS) as NumberField[]).map((field) => {
@@ -227,34 +239,50 @@ export default function ProfileScreen() {
   );
 }
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+function Section({
+  title,
+  hint,
+  children,
+}: {
+  title: string;
+  hint?: string;
+  children: React.ReactNode;
+}) {
   return (
     <ThemedView style={styles.section}>
-      <ThemedText type="smallBold">{title}</ThemedText>
+      <ThemedText type="smallBold">
+        {title}
+        {hint && (
+          <ThemedText type="small" themeColor="textSecondary">
+            {'  '}
+            {hint}
+          </ThemedText>
+        )}
+      </ThemedText>
       {children}
     </ThemedView>
   );
 }
 
-/** A row of pill buttons; tapping the selected one again clears it. */
+/** A row of pill buttons. `onToggle` decides what tapping does (single or multiple choice). */
 function Chips<T extends string>({
   options,
-  value,
-  onChange,
+  selected: selectedKeys,
+  onToggle,
 }: {
   options: readonly (readonly [T, string])[];
-  value: T | null;
-  onChange: (value: T | null) => void;
+  selected: readonly T[];
+  onToggle: (key: T) => void;
 }) {
   const theme = useTheme();
   return (
     <ThemedView style={styles.chips}>
       {options.map(([key, label]) => {
-        const selected = value === key;
+        const selected = selectedKeys.includes(key);
         return (
           <Pressable
             key={key}
-            onPress={() => onChange(selected ? null : key)}
+            onPress={() => onToggle(key)}
             accessibilityRole="button"
             accessibilityState={{ selected }}
             style={({ pressed }) => [
