@@ -4,9 +4,10 @@ import { useAuth0 } from 'react-native-auth0';
 
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { apiUrl, auth0Config } from '@/config/auth';
+import { auth0Config } from '@/config/auth';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { errorMessage, graphql } from '@/lib/api';
 
 /** The logged-in user's record from our own database (the API's `me` query). */
 type Me = {
@@ -24,22 +25,8 @@ const ME_QUERY = '{ me { id auth0Id email name createdAt } }';
  * The API creates the user's database row the first time this is called.
  */
 async function requestMe(getAccessToken: () => Promise<string>): Promise<Me> {
-  const accessToken = await getAccessToken();
-  const res = await fetch(apiUrl, {
-    method: 'POST',
-    headers: {
-      'content-type': 'application/json',
-      authorization: `Bearer ${accessToken}`,
-    },
-    body: JSON.stringify({ query: ME_QUERY }),
-  });
-  const json = await res.json();
-  if (json.errors?.length) throw new Error(json.errors[0].message);
-  return json.data.me as Me;
-}
-
-function errorMessage(e: unknown): string {
-  return e instanceof Error ? e.message : String(e);
+  const data = await graphql<{ me: Me }>(getAccessToken, ME_QUERY);
+  return data.me;
 }
 
 export function AuthPanel() {

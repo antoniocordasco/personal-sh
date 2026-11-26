@@ -11,4 +11,4 @@ export const auth0Config = {
 };
 
 // GraphQL API. Set EXPO_PUBLIC_API_URL in .env to override (e.g. the old MacBook's address).
-export const apiUrl = process.env.EXPO_PUBLIC_API_URL ?? 'http://192.168.1.126:4000/';
+export const apiUrl = process.env.EXPO_PUBLIC_API_URL ?? 'http://192.168.1.108:4000/';
