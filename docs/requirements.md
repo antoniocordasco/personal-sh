@@ -29,7 +29,11 @@ Collected during **onboarding** after the first login, and editable at any time 
 
 - After logging in for the first time, the user is taken through onboarding to fill in their profile.
 - Every onboarding answer can later be changed on the Profile page, and changes are saved to their account.
-- Every field is optional. _(To confirm — see open question 5.)_
+- Onboarding asks the same questions as the Profile page, over 3 steps: style, sex, then age/height/weight.
+- Every question is optional, and **Skip** finishes onboarding straight away with whatever was answered.
+  _(Built this way until the PM answers open question 5.)_
+- Onboarding is shown only once: finishing or skipping it marks it as done on the user's account.
+- Users who already had profile data before onboarding existed don't see it.
 
 ### 2. Suggestion schedule
 
@@ -105,19 +109,20 @@ Answered questions move to the decisions log; their numbers aren't reused.
 
 ## Decisions log
 
-| Date       | Decision                                                                                                                                   |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| 2026-11-29 | "Number of suggestions per week" and "occasion" are one setting: the user picks days of the week, and an occasion (work/leisure) for each. |
-| 2026-11-29 | Onboarding and the Profile page edit the same data.                                                                                        |
-| 2026-11-29 | MVP output: 5 outfit suggestions per day, valid for the whole day, based on occasion, weather and profile.                                 |
-| 2026-11-29 | 5 suggestions on each day that's switched on; none on days that are off. (Was open question 1.)                                            |
+| Date       | Decision                                                                                                                                                                    |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-11-29 | "Number of suggestions per week" and "occasion" are one setting: the user picks days of the week, and an occasion (work/leisure) for each.                                  |
+| 2026-11-29 | Onboarding and the Profile page edit the same data.                                                                                                                         |
+| 2026-11-29 | MVP output: 5 outfit suggestions per day, valid for the whole day, based on occasion, weather and profile.                                                                  |
+| 2026-11-29 | 5 suggestions on each day that's switched on; none on days that are off. (Was open question 1.)                                                                             |
+| 2026-11-29 | Onboarding: shown once after the first login; all questions optional; Skip finishes it; finishing or skipping marks it done. Provisional until open question 5 is answered. |
 
 ## Status
 
 | Area                           | Status         |
 | ------------------------------ | -------------- |
 | Profile page and API           | ✅ Done        |
-| Onboarding flow                | ⬜ Not started |
+| Onboarding flow                | ✅ Done        |
 | Suggestion schedule (Settings) | ⬜ Not started |
 | Weather forecast               | ⬜ Not started |
 | Daily outfit suggestions       | ⬜ Not started |
