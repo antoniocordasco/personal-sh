@@ -1,0 +1,131 @@
+# personal-sh — MVP requirements
+
+Living document: update it whenever requirements, decisions or status change.
+
+- **Source:** requirements from the PM, clarified in conversation on 2026-11-29
+- **Last updated:** 2026-11-29
+
+## Goal
+
+Each day, give the user **5 outfit suggestions** that suit **what they're doing that day** (work or leisure),
+**the weather**, and **who they are** (their profile).
+
+## Inputs
+
+### 1. Profile
+
+Collected during **onboarding** after the first login, and editable at any time on the **Profile** page
+(the same fields in both places).
+
+| Field          | Values                                                                                                   | Status   |
+| -------------- | -------------------------------------------------------------------------------------------------------- | -------- |
+| Clothing style | One or more of: casual, smart casual, formal, streetwear, sporty, minimalist, classic, bohemian, vintage | ✅ Built |
+| Sex            | Female, male, other                                                                                      | ✅ Built |
+| Age            | 13–120 years                                                                                             | ✅ Built |
+| Height         | 50–250 cm                                                                                                | ✅ Built |
+| Weight         | 20–300 kg                                                                                                | ✅ Built |
+
+**Acceptance criteria**
+
+- After logging in for the first time, the user is taken through onboarding to fill in their profile.
+- Every onboarding answer can later be changed on the Profile page, and changes are saved to their account.
+- Every field is optional. _(To confirm — see open question 5.)_
+
+### 2. Suggestion schedule
+
+The user chooses **which days of the week** they want suggestions, and for each chosen day whether it's a
+**work** or **leisure** day.
+
+```
+Mon  [on ]  Work      Fri  [on ]  Work
+Tue  [on ]  Work      Sat  [on ]  Leisure
+Wed  [off]            Sun  [off]
+Thu  [on ]  Work
+```
+
+**Acceptance criteria**
+
+- Each of the 7 days can be switched on or off.
+- Each day that is on has an occasion: **Work** or **Leisure**.
+- The week is shown starting on Monday.
+- The schedule is saved to the user's account and can be changed at any time (in Settings).
+- New users have **no days selected** until they choose. _(Proposed — to confirm, see open question 6.)_
+
+### 3. Weather forecast
+
+The forecast for the user's location on each suggestion day. Comes from an external weather service, not from
+the user. Needs the user's location — see open question 2.
+
+## Outputs
+
+### Daily outfit suggestions
+
+On each day the user has switched on, the app shows **5 outfit suggestions**, valid **for the whole day**.
+
+They are based on:
+
+1. **The occasion** for that day (work or leisure), from the schedule
+2. **The weather forecast** for that day
+3. **The user's profile**
+
+**Acceptance criteria**
+
+- On a day that is switched on, the app shows exactly 5 outfit suggestions.
+- The same 5 suggestions are shown all day (they don't change when the app is reopened).
+- Suggestions match that day's occasion: work-appropriate on work days, leisure on leisure days.
+- Suggestions suit the forecast (e.g. warm layers when cold, waterproofs when rain is expected).
+- Suggestions reflect the profile (e.g. chosen styles, sex, body measurements).
+- On a day that is switched off, no suggestions are shown.
+
+## Other requirements
+
+### Login animation
+
+When the user logs in, the screen shows an animation of clothes hanging on a rack, with the sound of hangers
+knocking against each other and the rack.
+
+- Needs animation and sound assets — see open question 8.
+- Playing sound needs a native module (`expo-audio`), so a new development build.
+
+## Open questions
+
+Answered questions move to the decisions log; their numbers aren't reused.
+
+| #   | Question                                                                                                                                                                        | For |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --- |
+| 2   | How do we get the user's location for the weather: phone location (needs permission) or a home town/postcode in the profile? And on a work day, home or work location?          | PM  |
+| 3   | What is an outfit suggestion: a text description, a list of items, images, links to buy? How much detail?                                                                       | PM  |
+| 4   | How are suggestions generated: an AI model, rules, a product catalogue, a human stylist? (AI model APIs cost money, which matters given the goal of running for free.)          | PM  |
+| 5   | Are all profile fields optional? Should onboarding be skippable and finishable later?                                                                                           | PM  |
+| 6   | Default schedule for new users: no days, or pre-filled (weekdays = work, weekend = leisure)?                                                                                    | PM  |
+| 7   | When does "the day" start: midnight in the user's time zone? When are suggestions ready (e.g. by 6am)? Should the user get a notification?                                      | PM  |
+| 8   | Who provides the login animation and sound, and does it play on every app open or only after logging in? Can it be skipped? Should the sound respect the phone's silent switch? | PM  |
+| 9   | Can the user give feedback on suggestions (like/dislike, ask for a different one)?                                                                                              | PM  |
+| 10  | Any "clothing preferences" beyond style, e.g. sizes, colours, fit, budget, brands?                                                                                              | PM  |
+
+## Decisions log
+
+| Date       | Decision                                                                                                                                   |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| 2026-11-29 | "Number of suggestions per week" and "occasion" are one setting: the user picks days of the week, and an occasion (work/leisure) for each. |
+| 2026-11-29 | Onboarding and the Profile page edit the same data.                                                                                        |
+| 2026-11-29 | MVP output: 5 outfit suggestions per day, valid for the whole day, based on occasion, weather and profile.                                 |
+| 2026-11-29 | 5 suggestions on each day that's switched on; none on days that are off. (Was open question 1.)                                            |
+
+## Status
+
+| Area                           | Status         |
+| ------------------------------ | -------------- |
+| Profile page and API           | ✅ Done        |
+| Onboarding flow                | ⬜ Not started |
+| Suggestion schedule (Settings) | ⬜ Not started |
+| Weather forecast               | ⬜ Not started |
+| Daily outfit suggestions       | ⬜ Not started |
+| Login animation and sound      | ⬜ Not started |
+
+## Not in the PM's requirements (ideas)
+
+- **Selfies:** take selfies and keep a history on the server, grouped by month. Architecture discussed, not
+  built.
+- **Use the app outside the home network** (e.g. on 5G) via Tailscale Funnel. In progress. Needed before any
+  real users.
