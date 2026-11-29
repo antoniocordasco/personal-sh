@@ -98,7 +98,9 @@ export function AuthPanel() {
     <ThemedView type="backgroundElement" style={styles.panel}>
       {user ? (
         <>
-          <ThemedText type="smallBold">Logged in as {me?.name ?? user.name ?? user.email}</ThemedText>
+          <ThemedText type="smallBold">
+            Logged in as {me?.name ?? user.name ?? user.email}
+          </ThemedText>
 
           {me ? (
             <ThemedText type="small" style={styles.center}>

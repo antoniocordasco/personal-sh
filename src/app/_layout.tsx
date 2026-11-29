@@ -7,7 +7,8 @@ import { AnimatedSplashOverlay } from '@/components/animated-icon';
 import AppTabs from '@/components/app-tabs';
 import { auth0Config } from '@/config/auth';
 
-SplashScreen.preventAutoHideAsync();
+// keep the splash screen up until AnimatedSplashOverlay hides it; failing (e.g. already hidden) is harmless
+SplashScreen.preventAutoHideAsync().catch(() => {});
 
 export default function TabLayout() {
   const colorScheme = useColorScheme();

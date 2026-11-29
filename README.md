@@ -54,3 +54,14 @@ Join our community of developers creating universal apps.
 
 - [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
 - [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+
+## Code quality
+
+```bash
+npm run check        # typecheck + lint + format check (also runs in GitHub Actions)
+npm run format       # format everything with Prettier
+```
+
+A pre-commit hook (husky + lint-staged) runs ESLint and Prettier on the staged files, auto-fixing what it
+can, then typechecks the project. A commit is blocked if problems remain (`git commit --no-verify` skips it).
+ESLint uses Expo's config plus `no-floating-promises`, which flags async calls that are neither awaited nor handled.
