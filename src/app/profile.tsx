@@ -23,7 +23,12 @@ const UPDATE_PROFILE = `mutation UpdateProfile($input: ProfileInput!) {
   updateProfile(input: $input) { ${PROFILE_FIELDS} }
 }`;
 
-const ALL_FIELDS: readonly ProfileFieldName[] = ['styles', 'sex', ...NUMBER_FIELD_KEYS];
+const ALL_FIELDS: readonly ProfileFieldName[] = [
+  'styles',
+  'sex',
+  'dateOfBirth',
+  ...NUMBER_FIELD_KEYS,
+];
 
 export default function ProfileScreen() {
   const { user, getCredentials } = useAuth0();

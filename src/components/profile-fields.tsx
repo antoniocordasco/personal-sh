@@ -1,12 +1,20 @@
 import { Pressable, StyleSheet, TextInput, type KeyboardTypeOptions } from 'react-native';
 
+import { DateOfBirthInput } from '@/components/date-of-birth-input';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { NUMBER_FIELDS, SEXES, STYLES, type NumberField, type ProfileForm } from '@/lib/profile';
+import {
+  dateOfBirthLimits,
+  NUMBER_FIELDS,
+  SEXES,
+  STYLES,
+  type NumberField,
+  type ProfileForm,
+} from '@/lib/profile';
 
-export type ProfileFieldName = 'styles' | 'sex' | NumberField;
+export type ProfileFieldName = 'styles' | 'sex' | 'dateOfBirth' | NumberField;
 
 /**
  * The profile questions, used by both the Profile page (all fields) and onboarding (a few per step).
@@ -49,6 +57,17 @@ export function ProfileFields({
             onToggle={(key) =>
               onChange((prev) => ({ ...prev, sex: prev.sex === key ? null : key }))
             }
+          />
+        </Section>
+      );
+    }
+    if (field === 'dateOfBirth') {
+      return (
+        <Section key={field} title="Date of birth">
+          <DateOfBirthInput
+            value={form.dateOfBirth}
+            onChange={(dateOfBirth) => onChange((prev) => ({ ...prev, dateOfBirth }))}
+            {...dateOfBirthLimits()}
           />
         </Section>
       );
