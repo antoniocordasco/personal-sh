@@ -32,6 +32,11 @@ const STEPS: { title: string; text: string; fields: readonly ProfileFieldName[] 
     text: 'Used to recommend sizes and fits. Fill in either or both.',
     fields: NUMBER_FIELD_KEYS,
   },
+  {
+    title: 'Work or leisure?',
+    text: 'Is each day a work day or a leisure day? Your outfit suggestions will match. Turn off days you don’t need suggestions for.',
+    fields: ['schedule'],
+  },
 ];
 
 /**

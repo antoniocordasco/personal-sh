@@ -19,8 +19,39 @@ export const SEXES = [
   ['OTHER', 'Other'],
 ] as const;
 
+export const OCCASIONS = [
+  ['WORK', 'Work'],
+  ['LEISURE', 'Leisure'],
+] as const;
+
+/** Days of the week, Monday first, with their short labels. */
+export const WEEKDAYS = [
+  ['monday', 'Mon'],
+  ['tuesday', 'Tue'],
+  ['wednesday', 'Wed'],
+  ['thursday', 'Thu'],
+  ['friday', 'Fri'],
+  ['saturday', 'Sat'],
+  ['sunday', 'Sun'],
+] as const;
+
 export type ClothingStyle = (typeof STYLES)[number][0];
 export type Sex = (typeof SEXES)[number][0];
+export type Occasion = (typeof OCCASIONS)[number][0];
+export type Weekday = (typeof WEEKDAYS)[number][0];
+/** The occasion for each day; null = day off (no suggestions). */
+export type Schedule = Record<Weekday, Occasion | null>;
+
+/** What new users start with (the API's default too): weekdays = work, weekend = leisure. */
+export const DEFAULT_SCHEDULE: Schedule = {
+  monday: 'WORK',
+  tuesday: 'WORK',
+  wednesday: 'WORK',
+  thursday: 'WORK',
+  friday: 'WORK',
+  saturday: 'LEISURE',
+  sunday: 'LEISURE',
+};
 
 export type Profile = {
   styles: ClothingStyle[];
@@ -29,10 +60,12 @@ export type Profile = {
   weightKg: number | null;
   /** YYYY-MM-DD */
   dateOfBirth: string | null;
+  schedule: Schedule;
 };
 
 /** The GraphQL selection for a Profile. */
-export const PROFILE_FIELDS = 'styles sex heightCm weightKg dateOfBirth';
+export const PROFILE_FIELDS = `styles sex heightCm weightKg dateOfBirth
+  schedule { ${WEEKDAYS.map(([day]) => day).join(' ')} }`;
 
 // Same ranges the API enforces — checked here too so mistakes show up before saving.
 export const NUMBER_FIELDS = {
@@ -48,6 +81,7 @@ export type ProfileForm = {
   sex: Sex | null;
   /** YYYY-MM-DD, or null if not set */
   dateOfBirth: string | null;
+  schedule: Schedule;
   numbers: Record<NumberField, string>;
 };
 
@@ -55,6 +89,7 @@ export const EMPTY_FORM: ProfileForm = {
   styles: [],
   sex: null,
   dateOfBirth: null,
+  schedule: DEFAULT_SCHEDULE,
   numbers: { heightCm: '', weightKg: '' },
 };
 
@@ -65,6 +100,7 @@ export function formFromProfile(p: Profile): ProfileForm {
     styles: p.styles,
     sex: p.sex,
     dateOfBirth: p.dateOfBirth,
+    schedule: p.schedule,
     numbers: { heightCm: toText(p.heightCm), weightKg: toText(p.weightKg) },
   };
 }
@@ -92,7 +128,13 @@ export function formToInput(form: ProfileForm): Profile | string {
       return `You must be between ${MIN_AGE} and ${MAX_AGE} years old`;
     }
   }
-  return { styles: form.styles, sex: form.sex, dateOfBirth: form.dateOfBirth, ...numbers };
+  return {
+    styles: form.styles,
+    sex: form.sex,
+    dateOfBirth: form.dateOfBirth,
+    schedule: form.schedule,
+    ...numbers,
+  };
 }
 
 // Date of birth: same age range the API enforces.
