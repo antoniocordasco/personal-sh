@@ -3,7 +3,7 @@
 Living document: update it whenever requirements, decisions or status change.
 
 - **Source:** requirements from the PM, clarified in conversation on 2026-11-29
-- **Last updated:** 2026-11-29
+- **Last updated:** 2026-12-03
 
 ## Goal
 
@@ -29,7 +29,8 @@ Collected during **onboarding** after the first login, and editable at any time 
 
 - After logging in for the first time, the user is taken through onboarding to fill in their profile.
 - Every onboarding answer can later be changed on the Profile page, and changes are saved to their account.
-- Onboarding asks the same questions as the Profile page, over 3 steps: style, then sex and date of birth, then height and weight.
+- Onboarding asks the same questions as the Profile page, over 4 steps: style, then sex and date of birth, then height and
+  weight, then the suggestion schedule (see 2).
 - Every question is optional, and **Skip** finishes onboarding straight away with whatever was answered.
   _(Built this way until the PM answers open question 5.)_
 - Onboarding is shown only once: finishing or skipping it marks it as done on the user's account.
@@ -37,23 +38,23 @@ Collected during **onboarding** after the first login, and editable at any time 
 
 ### 2. Suggestion schedule
 
-The user chooses **which days of the week** they want suggestions, and for each chosen day whether it's a
-**work** or **leisure** day.
+For each day of the week the user chooses **Work**, **Leisure** or **Off** (no suggestions that day).
+It's part of onboarding (the last step) and of the Profile page.
 
 ```
-Mon  [on ]  Work      Fri  [on ]  Work
-Tue  [on ]  Work      Sat  [on ]  Leisure
-Wed  [off]            Sun  [off]
-Thu  [on ]  Work
+Mon  [Work] Leisure  Off        Fri  [Work] Leisure  Off
+Tue  [Work] Leisure  Off        Sat   Work [Leisure] Off
+Wed   Work  Leisure [Off]       Sun   Work  Leisure [Off]
+Thu  [Work] Leisure  Off
 ```
 
 **Acceptance criteria**
 
-- Each of the 7 days can be switched on or off.
-- Each day that is on has an occasion: **Work** or **Leisure**.
+- Each of the 7 days is **Work**, **Leisure** or **Off**.
 - The week is shown starting on Monday.
-- The schedule is saved to the user's account and can be changed at any time (in Settings).
-- New users have **no days selected** until they choose. _(Proposed — to confirm, see open question 6.)_
+- The schedule is set in onboarding, saved to the user's account, and can be changed at any time on the Profile page.
+- New users start with **weekdays = Work** and **the weekend = Leisure**, so skipping onboarding still gives a usable
+  schedule.
 
 ### 3. Weather forecast
 
@@ -101,7 +102,6 @@ Answered questions move to the decisions log; their numbers aren't reused.
 | 3   | What is an outfit suggestion: a text description, a list of items, images, links to buy? How much detail?                                                                       | PM  |
 | 4   | How are suggestions generated: an AI model, rules, a product catalogue, a human stylist? (AI model APIs cost money, which matters given the goal of running for free.)          | PM  |
 | 5   | Are all profile fields optional? Should onboarding be skippable and finishable later?                                                                                           | PM  |
-| 6   | Default schedule for new users: no days, or pre-filled (weekdays = work, weekend = leisure)?                                                                                    | PM  |
 | 7   | When does "the day" start: midnight in the user's time zone? When are suggestions ready (e.g. by 6am)? Should the user get a notification?                                      | PM  |
 | 8   | Who provides the login animation and sound, and does it play on every app open or only after logging in? Can it be skipped? Should the sound respect the phone's silent switch? | PM  |
 | 9   | Can the user give feedback on suggestions (like/dislike, ask for a different one)?                                                                                              | PM  |
@@ -116,18 +116,20 @@ Answered questions move to the decisions log; their numbers aren't reused.
 | 2026-11-29 | MVP output: 5 outfit suggestions per day, valid for the whole day, based on occasion, weather and profile.                                                                  |
 | 2026-11-29 | 5 suggestions on each day that's switched on; none on days that are off. (Was open question 1.)                                                                             |
 | 2026-11-29 | Onboarding: shown once after the first login; all questions optional; Skip finishes it; finishing or skipping marks it done. Provisional until open question 5 is answered. |
+| 2026-12-03 | Suggestion schedule: each day is Work, Leisure or Off; set in onboarding (last step) and on the Profile page, not a separate Settings page.                                 |
+| 2026-12-03 | New users' schedule defaults to weekdays = Work, weekend = Leisure. (Was open question 6.)                                                                                  |
 | 2026-12-03 | Age is replaced by date of birth, chosen with a date picker, so it stays correct over time. Ages saved before this aren't kept.                                             |
 
 ## Status
 
-| Area                           | Status         |
-| ------------------------------ | -------------- |
-| Profile page and API           | ✅ Done        |
-| Onboarding flow                | ✅ Done        |
-| Suggestion schedule (Settings) | ⬜ Not started |
-| Weather forecast               | ⬜ Not started |
-| Daily outfit suggestions       | ⬜ Not started |
-| Login animation and sound      | ⬜ Not started |
+| Area                      | Status         |
+| ------------------------- | -------------- |
+| Profile page and API      | ✅ Done        |
+| Onboarding flow           | ✅ Done        |
+| Suggestion schedule       | ✅ Done        |
+| Weather forecast          | ⬜ Not started |
+| Daily outfit suggestions  | ⬜ Not started |
+| Login animation and sound | ⬜ Not started |
 
 ## Not in the PM's requirements (ideas)
 

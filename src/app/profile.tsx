@@ -28,6 +28,7 @@ const ALL_FIELDS: readonly ProfileFieldName[] = [
   'sex',
   'dateOfBirth',
   ...NUMBER_FIELD_KEYS,
+  'schedule',
 ];
 
 export default function ProfileScreen() {

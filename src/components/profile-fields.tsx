@@ -8,13 +8,18 @@ import { useTheme } from '@/hooks/use-theme';
 import {
   dateOfBirthLimits,
   NUMBER_FIELDS,
+  OCCASIONS,
   SEXES,
   STYLES,
+  WEEKDAYS,
   type NumberField,
   type ProfileForm,
 } from '@/lib/profile';
 
-export type ProfileFieldName = 'styles' | 'sex' | 'dateOfBirth' | NumberField;
+export type ProfileFieldName = 'styles' | 'sex' | 'dateOfBirth' | 'schedule' | NumberField;
+
+// The schedule's choices for each day: an occasion, or "Off" (stored as null).
+const DAY_OPTIONS = [...OCCASIONS, ['OFF', 'Off']] as const;
 
 /**
  * The profile questions, used by both the Profile page (all fields) and onboarding (a few per step).
@@ -69,6 +74,31 @@ export function ProfileFields({
             onChange={(dateOfBirth) => onChange((prev) => ({ ...prev, dateOfBirth }))}
             {...dateOfBirthLimits()}
           />
+        </Section>
+      );
+    }
+    if (field === 'schedule') {
+      return (
+        <Section key={field} title="Your week" hint="Off = no suggestions that day">
+          <ThemedView style={styles.week}>
+            {WEEKDAYS.map(([day, label]) => (
+              <ThemedView key={day} style={styles.day}>
+                <ThemedText type="small" style={styles.dayLabel}>
+                  {label}
+                </ThemedText>
+                <Chips
+                  options={DAY_OPTIONS}
+                  selected={[form.schedule[day] ?? 'OFF']}
+                  onToggle={(key) =>
+                    onChange((prev) => ({
+                      ...prev,
+                      schedule: { ...prev.schedule, [day]: key === 'OFF' ? null : key },
+                    }))
+                  }
+                />
+              </ThemedView>
+            ))}
+          </ThemedView>
         </Section>
       );
     }
@@ -217,6 +247,17 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: Spacing.two,
+  },
+  week: {
+    gap: Spacing.two,
+  },
+  day: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.three,
+  },
+  dayLabel: {
+    width: 36,
   },
   chip: {
     borderWidth: 1,
