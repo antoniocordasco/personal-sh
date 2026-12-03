@@ -21,7 +21,7 @@ Collected during **onboarding** after the first login, and editable at any time 
 | -------------- | -------------------------------------------------------------------------------------------------------- | -------- |
 | Clothing style | One or more of: casual, smart casual, formal, streetwear, sporty, minimalist, classic, bohemian, vintage | ✅ Built |
 | Sex            | Female, male, other                                                                                      | ✅ Built |
-| Age            | 13–120 years                                                                                             | ✅ Built |
+| Date of birth  | Picked with a date picker; the user must be 13–120 years old                                             | ✅ Built |
 | Height         | 50–250 cm                                                                                                | ✅ Built |
 | Weight         | 20–300 kg                                                                                                | ✅ Built |
 
@@ -29,7 +29,7 @@ Collected during **onboarding** after the first login, and editable at any time 
 
 - After logging in for the first time, the user is taken through onboarding to fill in their profile.
 - Every onboarding answer can later be changed on the Profile page, and changes are saved to their account.
-- Onboarding asks the same questions as the Profile page, over 3 steps: style, sex, then age/height/weight.
+- Onboarding asks the same questions as the Profile page, over 3 steps: style, then sex and date of birth, then height and weight.
 - Every question is optional, and **Skip** finishes onboarding straight away with whatever was answered.
   _(Built this way until the PM answers open question 5.)_
 - Onboarding is shown only once: finishing or skipping it marks it as done on the user's account.
@@ -116,6 +116,7 @@ Answered questions move to the decisions log; their numbers aren't reused.
 | 2026-11-29 | MVP output: 5 outfit suggestions per day, valid for the whole day, based on occasion, weather and profile.                                                                  |
 | 2026-11-29 | 5 suggestions on each day that's switched on; none on days that are off. (Was open question 1.)                                                                             |
 | 2026-11-29 | Onboarding: shown once after the first login; all questions optional; Skip finishes it; finishing or skipping marks it done. Provisional until open question 5 is answered. |
+| 2026-12-03 | Age is replaced by date of birth, chosen with a date picker, so it stays correct over time. Ages saved before this aren't kept.                                             |
 
 ## Status
 

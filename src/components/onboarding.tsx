@@ -24,12 +24,12 @@ const STEPS: { title: string; text: string; fields: readonly ProfileFieldName[] 
   },
   {
     title: 'About you',
-    text: 'This helps us suggest clothes that fit.',
-    fields: ['sex'],
+    text: 'This helps us suggest clothes that suit you.',
+    fields: ['sex', 'dateOfBirth'],
   },
   {
     title: 'Your measurements',
-    text: 'Used to recommend sizes and fits. Fill in as many as you like.',
+    text: 'Used to recommend sizes and fits. Fill in either or both.',
     fields: NUMBER_FIELD_KEYS,
   },
 ];

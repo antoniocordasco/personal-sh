@@ -27,15 +27,15 @@ export type Profile = {
   sex: Sex | null;
   heightCm: number | null;
   weightKg: number | null;
-  age: number | null;
+  /** YYYY-MM-DD */
+  dateOfBirth: string | null;
 };
 
 /** The GraphQL selection for a Profile. */
-export const PROFILE_FIELDS = 'styles sex heightCm weightKg age';
+export const PROFILE_FIELDS = 'styles sex heightCm weightKg dateOfBirth';
 
 // Same ranges the API enforces — checked here too so mistakes show up before saving.
 export const NUMBER_FIELDS = {
-  age: { label: 'Age', unit: 'years', min: 13, max: 120, integer: true },
   heightCm: { label: 'Height', unit: 'cm', min: 50, max: 250, integer: true },
   weightKg: { label: 'Weight', unit: 'kg', min: 20, max: 300, integer: false },
 } as const;
@@ -46,13 +46,16 @@ export const NUMBER_FIELD_KEYS = Object.keys(NUMBER_FIELDS) as NumberField[];
 export type ProfileForm = {
   styles: ClothingStyle[];
   sex: Sex | null;
+  /** YYYY-MM-DD, or null if not set */
+  dateOfBirth: string | null;
   numbers: Record<NumberField, string>;
 };
 
 export const EMPTY_FORM: ProfileForm = {
   styles: [],
   sex: null,
-  numbers: { age: '', heightCm: '', weightKg: '' },
+  dateOfBirth: null,
+  numbers: { heightCm: '', weightKg: '' },
 };
 
 const toText = (n: number | null) => (n == null ? '' : String(n));
@@ -61,7 +64,8 @@ export function formFromProfile(p: Profile): ProfileForm {
   return {
     styles: p.styles,
     sex: p.sex,
-    numbers: { age: toText(p.age), heightCm: toText(p.heightCm), weightKg: toText(p.weightKg) },
+    dateOfBirth: p.dateOfBirth,
+    numbers: { heightCm: toText(p.heightCm), weightKg: toText(p.weightKg) },
   };
 }
 
@@ -82,5 +86,48 @@ export function formToInput(form: ProfileForm): Profile | string {
     if (value < min || value > max) return `${label} must be between ${min} and ${max}`;
     numbers[field] = value;
   }
-  return { styles: form.styles, sex: form.sex, ...numbers };
+  if (form.dateOfBirth) {
+    const { min, max } = dateOfBirthLimits();
+    if (form.dateOfBirth < min || form.dateOfBirth > max) {
+      return `You must be between ${MIN_AGE} and ${MAX_AGE} years old`;
+    }
+  }
+  return { styles: form.styles, sex: form.sex, dateOfBirth: form.dateOfBirth, ...numbers };
+}
+
+// Date of birth: same age range the API enforces.
+export const MIN_AGE = 13;
+export const MAX_AGE = 120;
+
+const pad = (n: number) => String(n).padStart(2, '0');
+
+/** A calendar date as YYYY-MM-DD. */
+export const toIsoDate = (year: number, month: number, day: number) =>
+  `${year}-${pad(month)}-${pad(day)}`;
+
+/** Splits YYYY-MM-DD into numbers (month is 1–12). */
+export function isoDateParts(iso: string): { year: number; month: number; day: number } {
+  const [year, month, day] = iso.split('-').map(Number);
+  return { year, month, day };
+}
+
+/** The earliest and latest allowed dates of birth (YYYY-MM-DD), based on today's date. */
+export function dateOfBirthLimits(today = new Date()): { min: string; max: string } {
+  const [y, m, d] = [today.getFullYear(), today.getMonth() + 1, today.getDate()];
+  // 120 years old today means born after this date a year earlier, so min is one day later
+  const oldest = new Date(y - MAX_AGE - 1, m - 1, d + 1);
+  return {
+    min: toIsoDate(oldest.getFullYear(), oldest.getMonth() + 1, oldest.getDate()),
+    max: toIsoDate(y - MIN_AGE, m, d),
+  };
+}
+
+/** A date of birth for display, e.g. "17 May 1990" (in the device's language). */
+export function formatDateOfBirth(iso: string): string {
+  const { year, month, day } = isoDateParts(iso);
+  return new Date(year, month - 1, day).toLocaleDateString(undefined, {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  });
 }
