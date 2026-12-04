@@ -48,6 +48,14 @@
             "minSdkVersion": 26
           }
         }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "personal-sh uses your location to check today's weather, so your outfit suggestions suit it.",
+          "locationAlwaysAndWhenInUsePermission": false,
+          "locationAlwaysPermission": false
+        }
       ]
     ],
     "experiments": {

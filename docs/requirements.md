@@ -58,8 +58,31 @@ Thu  [Work] Leisure  Off
 
 ### 3. Weather forecast
 
-The forecast for the user's location on each suggestion day. Comes from an external weather service, not from
-the user. Needs the user's location — see open question 2.
+Today's forecast where the user is. It comes from [Open-Meteo](https://open-meteo.com) (free, no API key), and
+the location comes from the **phone**.
+
+- The app asks for location permission ("while using the app" only), explaining why first.
+- The app sends the coordinates to our API, which rounds them to about 1 km, asks Open-Meteo, and caches the
+  result for an hour per place. The location isn't stored.
+- The forecast covers the whole day in the place's own time zone: low and high, "feels like" low and high,
+  conditions (e.g. "Drizzle"), chance of rain, wind and UV.
+- The Home screen shows a **Today** card: the day type from the schedule (Work day, Leisure day or Day off) and
+  the forecast.
+
+**Acceptance criteria**
+
+- The user is told why the location is needed before the system permission prompt appears.
+- If permission is refused, the app still works, and the Today card explains how to allow it (or opens
+  Settings if it can't ask again).
+- If the forecast can't be loaded, the card says so and offers to try again.
+- The app credits Open-Meteo ("Weather data by Open-Meteo.com"), as its licence (CC BY 4.0) requires.
+
+**Limits**
+
+- Open-Meteo's free tier is for **non-commercial use** only. If the app charges money or shows ads, it needs a
+  paid plan (or another service, such as Apple WeatherKit).
+- Because the location comes from the phone, the server can only get the weather after the app has been
+  opened that day (see open question 7).
 
 ## Outputs
 
@@ -98,7 +121,6 @@ Answered questions move to the decisions log; their numbers aren't reused.
 
 | #   | Question                                                                                                                                                                        | For |
 | --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --- |
-| 2   | How do we get the user's location for the weather: phone location (needs permission) or a home town/postcode in the profile? And on a work day, home or work location?          | PM  |
 | 3   | What is an outfit suggestion: a text description, a list of items, images, links to buy? How much detail?                                                                       | PM  |
 | 4   | How are suggestions generated: an AI model, rules, a product catalogue, a human stylist? (AI model APIs cost money, which matters given the goal of running for free.)          | PM  |
 | 5   | Are all profile fields optional? Should onboarding be skippable and finishable later?                                                                                           | PM  |
@@ -118,18 +140,20 @@ Answered questions move to the decisions log; their numbers aren't reused.
 | 2026-11-29 | Onboarding: shown once after the first login; all questions optional; Skip finishes it; finishing or skipping marks it done. Provisional until open question 5 is answered. |
 | 2026-12-03 | Suggestion schedule: each day is Work, Leisure or Off; set in onboarding (last step) and on the Profile page, not a separate Settings page.                                 |
 | 2026-12-03 | New users' schedule defaults to weekdays = Work, weekend = Leisure. (Was open question 6.)                                                                                  |
+| 2026-12-03 | The weather location comes from the phone (location permission), not a home town in the profile. (Was open question 2.)                                                     |
+| 2026-12-03 | Weather data from Open-Meteo for now: free with no key, but non-commercial only.                                                                                            |
 | 2026-12-03 | Age is replaced by date of birth, chosen with a date picker, so it stays correct over time. Ages saved before this aren't kept.                                             |
 
 ## Status
 
-| Area                      | Status         |
-| ------------------------- | -------------- |
-| Profile page and API      | ✅ Done        |
-| Onboarding flow           | ✅ Done        |
-| Suggestion schedule       | ✅ Done        |
-| Weather forecast          | ⬜ Not started |
-| Daily outfit suggestions  | ⬜ Not started |
-| Login animation and sound | ⬜ Not started |
+| Area                      | Status                      |
+| ------------------------- | --------------------------- |
+| Profile page and API      | ✅ Done                     |
+| Onboarding flow           | ✅ Done                     |
+| Suggestion schedule       | ✅ Done                     |
+| Weather forecast          | ✅ Today's forecast on Home |
+| Daily outfit suggestions  | ⬜ Not started              |
+| Login animation and sound | ⬜ Not started              |
 
 ## Not in the PM's requirements (ideas)
 
