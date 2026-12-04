@@ -10,5 +10,6 @@ export const auth0Config = {
   scope: 'openid profile email offline_access',
 };
 
-// GraphQL API. Set EXPO_PUBLIC_API_URL in .env to override (e.g. the old MacBook's address).
-export const apiUrl = process.env.EXPO_PUBLIC_API_URL ?? 'http://192.168.1.108:4000/';
+// GraphQL API on the home server, reachable from anywhere over HTTPS through Tailscale Funnel.
+// Set EXPO_PUBLIC_API_URL in .env to override (e.g. http://192.168.1.108:4000/ for the LAN address).
+export const apiUrl = process.env.EXPO_PUBLIC_API_URL ?? 'https://kitchenserver.tail0f7018.ts.net/';

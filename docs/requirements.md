@@ -159,5 +159,5 @@ Answered questions move to the decisions log; their numbers aren't reused.
 
 - **Selfies:** take selfies and keep a history on the server, grouped by month. Architecture discussed, not
   built.
-- **Use the app outside the home network** (e.g. on 5G) via Tailscale Funnel. In progress. Needed before any
-  real users.
+- **Use the app outside the home network** (e.g. on 5G): ✅ done on 2026-12-04. The API is published over HTTPS
+  through Tailscale Funnel (`https://kitchenserver.tail0f7018.ts.net/`), with no ports opened on the router.
