@@ -1,14 +1,17 @@
 import { Image } from 'expo-image';
 import { Platform, StyleSheet } from 'react-native';
+import { useAuth0 } from 'react-native-auth0';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AuthPanel } from '@/components/auth-panel';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
+import { TodayCard } from '@/components/today-card';
 import { WebBadge } from '@/components/web-badge';
 import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
 
 export default function HomeScreen() {
+  const { user } = useAuth0();
   return (
     <ThemedView style={styles.container}>
       <SafeAreaView style={styles.safeArea}>
@@ -25,6 +28,8 @@ export default function HomeScreen() {
             Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor
           </ThemedText>
         </ThemedView>
+
+        {user && <TodayCard />}
 
         <AuthPanel />
 
