@@ -4,12 +4,15 @@ import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { SmallButton } from '@/components/today-card';
 import { Spacing } from '@/constants/theme';
-import type { Coords } from '@/hooks/use-today-forecast';
-import { useTodaySuggestions, type Outfit } from '@/hooks/use-today-suggestions';
+import {
+  useTodaySuggestions,
+  type Outfit,
+  type TodaySuggestions,
+} from '@/hooks/use-today-suggestions';
 
-/** Today's outfit suggestions. Shown once the forecast (and so the location) is known. */
-export function SuggestionsCard({ coords }: { coords: Coords }) {
-  const { state, reload } = useTodaySuggestions(coords);
+/** Today's outfit suggestions, written overnight by the server. */
+export function SuggestionsCard() {
+  const { state, reload } = useTodaySuggestions();
 
   return (
     <ThemedView type="backgroundElement" style={styles.card}>
@@ -17,38 +20,65 @@ export function SuggestionsCard({ coords }: { coords: Coords }) {
 
       {state.status === 'loading' && <ActivityIndicator />}
 
-      {state.status === 'pending' && (
-        <ThemedView type="backgroundElement" style={styles.row}>
-          <ActivityIndicator />
-          <ThemedText type="small" themeColor="textSecondary" style={styles.flex}>
-            Putting today&apos;s outfits together. This takes a minute or two, and they&apos;ll stay
-            here for the rest of the day.
-          </ThemedText>
-        </ThemedView>
-      )}
-
-      {state.status === 'off' && (
-        <ThemedText type="small" themeColor="textSecondary">
-          Today is a day off in your schedule, so there are no suggestions. You can change this on
-          your Profile.
-        </ThemedText>
-      )}
-
-      {(state.status === 'failed' || state.status === 'error') && (
+      {state.status === 'error' && (
         <>
           <ThemedText type="small" themeColor="textSecondary">
-            {state.status === 'error'
-              ? `Couldn't get today's outfits: ${state.message}`
-              : "Today's outfits couldn't be put together. Try again in a few minutes."}
+            Couldn&apos;t get today&apos;s outfits: {state.message}
           </ThemedText>
           <SmallButton label="Try again" onPress={reload} />
         </>
       )}
 
-      {state.status === 'ready' &&
-        state.outfits.map((outfit, i) => <OutfitView key={i} index={i + 1} outfit={outfit} />)}
+      {state.status === 'loaded' && <Result result={state.result} />}
     </ThemedView>
   );
+}
+
+function Message({ children }: { children: string }) {
+  return (
+    <ThemedText type="small" themeColor="textSecondary">
+      {children}
+    </ThemedText>
+  );
+}
+
+function Result({ result }: { result: TodaySuggestions }) {
+  switch (result.status) {
+    case 'READY':
+      return result.outfits.map((outfit, i) => (
+        <OutfitView key={i} index={i + 1} outfit={outfit} />
+      ));
+    case 'PENDING':
+      return (
+        <ThemedView type="backgroundElement" style={styles.row}>
+          <ActivityIndicator />
+          <ThemedText type="small" themeColor="textSecondary" style={styles.flex}>
+            Today&apos;s outfits are being put together right now. They&apos;ll appear here in a few
+            minutes.
+          </ThemedText>
+        </ThemedView>
+      );
+    case 'OFF':
+      return (
+        <Message>
+          Today is a day off in your schedule, so there are no suggestions. You can change this on
+          your Profile.
+        </Message>
+      );
+    case 'NONE':
+      return (
+        <Message>
+          Your outfits are prepared just after midnight each day, for the weather where you last
+          opened the app. Check back tomorrow morning.
+        </Message>
+      );
+    case 'FAILED':
+      return (
+        <Message>
+          Something went wrong preparing today&apos;s outfits. They&apos;ll be ready again tomorrow.
+        </Message>
+      );
+  }
 }
 
 const isNone = (value: string) => !value || value.trim().toLowerCase() === 'none';

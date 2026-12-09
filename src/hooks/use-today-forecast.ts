@@ -24,6 +24,10 @@ const FORECAST_QUERY = `query TodayForecast($latitude: Float!, $longitude: Float
   }
 }`;
 
+const LOCATION_MUTATION = `mutation UpdateLocation($latitude: Float!, $longitude: Float!) {
+  updateLocation(latitude: $latitude, longitude: $longitude)
+}`;
+
 export type ForecastState =
   | { status: 'loading' }
   /** We haven't asked for location permission yet: explain why before the system prompt. */
@@ -31,10 +35,7 @@ export type ForecastState =
   /** Permission refused. If it can't be asked again, the user has to allow it in Settings. */
   | { status: 'denied'; canAskAgain: boolean }
   | { status: 'error'; message: string }
-  /** coords are where the phone was, so other features (suggestions) can use the same place */
-  | { status: 'ready'; forecast: Forecast; coords: Coords };
-
-export type Coords = { latitude: number; longitude: number };
+  | { status: 'ready'; forecast: Forecast };
 
 // A location from the last hour is fine for a daily forecast, and much faster than a fresh fix.
 const LAST_KNOWN_MAX_AGE_MS = 60 * 60 * 1000;
@@ -59,12 +60,17 @@ export function useTodayForecast() {
     setState({ status: 'loading' });
     try {
       const { latitude, longitude } = await currentPosition();
+      // the server keeps the last known location for tomorrow's 00:01 outfit suggestions
+      void graphql(async () => (await getCredentials()).accessToken, LOCATION_MUTATION, {
+        latitude,
+        longitude,
+      }).catch((e) => console.warn('Could not save the location', e));
       const { todayForecast } = await graphql<{ todayForecast: Forecast }>(
         async () => (await getCredentials()).accessToken,
         FORECAST_QUERY,
         { latitude, longitude },
       );
-      setState({ status: 'ready', forecast: todayForecast, coords: { latitude, longitude } });
+      setState({ status: 'ready', forecast: todayForecast });
     } catch (e) {
       setState({ status: 'error', message: errorMessage(e) });
     }
@@ -101,5 +107,3 @@ export function useTodayForecast() {
 
   return { state, requestPermission, reload: load };
 }
-
-export type TodayForecast = ReturnType<typeof useTodayForecast>;

@@ -7,7 +7,7 @@ import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import type { Forecast, TodayForecast } from '@/hooks/use-today-forecast';
+import { useTodayForecast, type Forecast } from '@/hooks/use-today-forecast';
 import { graphql } from '@/lib/api';
 import { OCCASIONS, WEEKDAYS, type Schedule } from '@/lib/profile';
 
@@ -16,13 +16,10 @@ const SCHEDULE_QUERY = `{ me { schedule { ${WEEKDAYS.map(([day]) => day).join(' 
 /** Today's day of the week as a schedule key (JavaScript's getDay() starts on Sunday). */
 const todayKey = () => WEEKDAYS[(new Date().getDay() + 6) % 7][0];
 
-/**
- * "Today": what kind of day it is (from the schedule) and the weather where the phone is.
- * The forecast comes from the screen, which shares it with the outfit suggestions.
- */
-export function TodayCard({ forecast }: { forecast: TodayForecast }) {
+/** "Today": what kind of day it is (from the schedule) and the weather where the phone is. */
+export function TodayCard() {
   const { getCredentials } = useAuth0();
-  const { state, requestPermission, reload } = forecast;
+  const { state, requestPermission, reload } = useTodayForecast();
   const [schedule, setSchedule] = useState<Schedule | null>(null);
 
   useEffect(() => {
@@ -62,8 +59,8 @@ export function TodayCard({ forecast }: { forecast: TodayForecast }) {
       {state.status === 'needs-permission' && (
         <>
           <ThemedText type="small" themeColor="textSecondary">
-            We use your location to check today&apos;s weather, so your outfits suit it. It&apos;s
-            only used for the forecast and isn&apos;t saved.
+            We use your location to check the weather, so your outfits suit it. We keep only your
+            last location, rounded to about 10 km, to prepare tomorrow&apos;s outfits overnight.
           </ThemedText>
           <SmallButton label="Show today's weather" onPress={requestPermission} />
         </>

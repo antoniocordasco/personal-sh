@@ -10,7 +10,6 @@ import { ThemedView } from '@/components/themed-view';
 import { TodayCard } from '@/components/today-card';
 import { WebBadge } from '@/components/web-badge';
 import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
-import { useTodayForecast } from '@/hooks/use-today-forecast';
 
 export default function HomeScreen() {
   const { user } = useAuth0();
@@ -37,7 +36,8 @@ export default function HomeScreen() {
             )}
           </ThemedView>
 
-          {user && <Today />}
+          {user && <TodayCard />}
+          {user && <SuggestionsCard />}
 
           <AuthPanel />
 
@@ -45,17 +45,6 @@ export default function HomeScreen() {
         </ScrollView>
       </SafeAreaView>
     </ThemedView>
-  );
-}
-
-/** The day's weather, then the outfits for it (which need the same location). */
-function Today() {
-  const forecast = useTodayForecast();
-  return (
-    <>
-      <TodayCard forecast={forecast} />
-      {forecast.state.status === 'ready' && <SuggestionsCard coords={forecast.state.coords} />}
-    </>
   );
 }
 
