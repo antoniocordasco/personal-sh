@@ -3,7 +3,7 @@
 Living document: update it whenever requirements, decisions or status change.
 
 - **Source:** requirements from the PM, clarified in conversation on 2026-11-29
-- **Last updated:** 2026-12-03
+- **Last updated:** 2026-12-09
 
 ## Goal
 
@@ -82,7 +82,7 @@ the location comes from the **phone**.
 - Open-Meteo's free tier is for **non-commercial use** only. If the app charges money or shows ads, it needs a
   paid plan (or another service, such as Apple WeatherKit).
 - Because the location comes from the phone, the server can only get the weather after the app has been
-  opened that day (see open question 7).
+  opened that day. This is why suggestions are written when the user first opens the app each day.
 
 ## Outputs
 
@@ -105,6 +105,26 @@ They are based on:
 - Suggestions reflect the profile (e.g. chosen styles, sex, body measurements).
 - On a day that is switched off, no suggestions are shown.
 
+**How it works**
+
+- Each suggestion is **text**: a short title, then the top, the bottom (or a dress), shoes, outerwear and extras
+  (e.g. an umbrella), and one sentence on why it suits the day.
+- They are written by a small **AI language model running on our own server** (Ollama, CPU only): free, with no
+  usage limits, and the profile never leaves the server. The model is told the occasion, the forecast, and the
+  user's sex, age, height, weight and styles; never their name, email or location.
+- "Today" starts at **midnight in the user's own time zone** (taken from the forecast). The first time the user
+  opens the app that day, the server starts writing the suggestions and the Home screen shows that they're on
+  their way; they appear when ready and are saved for the rest of the day. No notification.
+- If today's occasion is changed in the Profile, the suggestions are written again for the new occasion.
+- If writing them fails, the card says so; trying again works after a few minutes.
+
+**Limits**
+
+- On the home server's old CPU, a day's suggestions take **a minute or two** to write, and only one user's are
+  written at a time. Fine for a handful of users; more would need a faster machine or a hosted AI service.
+- A small model can occasionally suggest something odd. Quality could improve with a bigger model (slower) or a
+  hosted service (costs money, or free tiers with tight limits).
+
 ## Other requirements
 
 ### Login animation
@@ -121,10 +141,7 @@ Answered questions move to the decisions log; their numbers aren't reused.
 
 | #   | Question                                                                                                                                                                        | For |
 | --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --- |
-| 3   | What is an outfit suggestion: a text description, a list of items, images, links to buy? How much detail?                                                                       | PM  |
-| 4   | How are suggestions generated: an AI model, rules, a product catalogue, a human stylist? (AI model APIs cost money, which matters given the goal of running for free.)          | PM  |
 | 5   | Are all profile fields optional? Should onboarding be skippable and finishable later?                                                                                           | PM  |
-| 7   | When does "the day" start: midnight in the user's time zone? When are suggestions ready (e.g. by 6am)? Should the user get a notification?                                      | PM  |
 | 8   | Who provides the login animation and sound, and does it play on every app open or only after logging in? Can it be skipped? Should the sound respect the phone's silent switch? | PM  |
 | 9   | Can the user give feedback on suggestions (like/dislike, ask for a different one)?                                                                                              | PM  |
 | 10  | Any "clothing preferences" beyond style, e.g. sizes, colours, fit, budget, brands?                                                                                              | PM  |
@@ -143,6 +160,9 @@ Answered questions move to the decisions log; their numbers aren't reused.
 | 2026-12-03 | The weather location comes from the phone (location permission), not a home town in the profile. (Was open question 2.)                                                     |
 | 2026-12-03 | Weather data from Open-Meteo for now: free with no key, but non-commercial only.                                                                                            |
 | 2026-12-03 | Age is replaced by date of birth, chosen with a date picker, so it stays correct over time. Ages saved before this aren't kept.                                             |
+| 2026-12-09 | A suggestion is text: top, bottom, shoes, outerwear and extras, with a short reason. (Was open question 3.)                                                                 |
+| 2026-12-09 | Suggestions are written by an AI model that must be free: a small open model running locally on the home server with Ollama. (Was open question 4.)                         |
+| 2026-12-09 | Suggestions are ready from midnight (user's time zone), written when the user first opens the app that day. No notification. (Was open question 7.)                         |
 
 ## Status
 
@@ -152,7 +172,7 @@ Answered questions move to the decisions log; their numbers aren't reused.
 | Onboarding flow           | ✅ Done                     |
 | Suggestion schedule       | ✅ Done                     |
 | Weather forecast          | ✅ Today's forecast on Home |
-| Daily outfit suggestions  | ⬜ Not started              |
+| Daily outfit suggestions  | ✅ Done (local AI model)    |
 | Login animation and sound | ⬜ Not started              |
 
 ## Not in the PM's requirements (ideas)

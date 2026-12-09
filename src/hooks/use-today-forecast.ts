@@ -31,7 +31,10 @@ export type ForecastState =
   /** Permission refused. If it can't be asked again, the user has to allow it in Settings. */
   | { status: 'denied'; canAskAgain: boolean }
   | { status: 'error'; message: string }
-  | { status: 'ready'; forecast: Forecast };
+  /** coords are where the phone was, so other features (suggestions) can use the same place */
+  | { status: 'ready'; forecast: Forecast; coords: Coords };
+
+export type Coords = { latitude: number; longitude: number };
 
 // A location from the last hour is fine for a daily forecast, and much faster than a fresh fix.
 const LAST_KNOWN_MAX_AGE_MS = 60 * 60 * 1000;
@@ -61,7 +64,7 @@ export function useTodayForecast() {
         FORECAST_QUERY,
         { latitude, longitude },
       );
-      setState({ status: 'ready', forecast: todayForecast });
+      setState({ status: 'ready', forecast: todayForecast, coords: { latitude, longitude } });
     } catch (e) {
       setState({ status: 'error', message: errorMessage(e) });
     }
@@ -98,3 +101,5 @@ export function useTodayForecast() {
 
   return { state, requestPermission, reload: load };
 }
+
+export type TodayForecast = ReturnType<typeof useTodayForecast>;

@@ -7,7 +7,7 @@ import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { useTodayForecast, type Forecast } from '@/hooks/use-today-forecast';
+import type { Forecast, TodayForecast } from '@/hooks/use-today-forecast';
 import { graphql } from '@/lib/api';
 import { OCCASIONS, WEEKDAYS, type Schedule } from '@/lib/profile';
 
@@ -16,10 +16,13 @@ const SCHEDULE_QUERY = `{ me { schedule { ${WEEKDAYS.map(([day]) => day).join(' 
 /** Today's day of the week as a schedule key (JavaScript's getDay() starts on Sunday). */
 const todayKey = () => WEEKDAYS[(new Date().getDay() + 6) % 7][0];
 
-/** "Today": what kind of day it is (from the schedule) and the weather where the phone is. */
-export function TodayCard() {
+/**
+ * "Today": what kind of day it is (from the schedule) and the weather where the phone is.
+ * The forecast comes from the screen, which shares it with the outfit suggestions.
+ */
+export function TodayCard({ forecast }: { forecast: TodayForecast }) {
   const { getCredentials } = useAuth0();
-  const { state, requestPermission, reload } = useTodayForecast();
+  const { state, requestPermission, reload } = forecast;
   const [schedule, setSchedule] = useState<Schedule | null>(null);
 
   useEffect(() => {
@@ -122,7 +125,7 @@ function Weather({ forecast: f }: { forecast: Forecast }) {
   );
 }
 
-function SmallButton({ label, onPress }: { label: string; onPress: () => void }) {
+export function SmallButton({ label, onPress }: { label: string; onPress: () => void }) {
   const theme = useTheme();
   return (
     <Pressable
