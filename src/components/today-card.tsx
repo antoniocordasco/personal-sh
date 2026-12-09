@@ -59,8 +59,8 @@ export function TodayCard() {
       {state.status === 'needs-permission' && (
         <>
           <ThemedText type="small" themeColor="textSecondary">
-            We use your location to check today&apos;s weather, so your outfits suit it. It&apos;s
-            only used for the forecast and isn&apos;t saved.
+            We use your location to check the weather, so your outfits suit it. We keep only your
+            last location, rounded to about 10 km, to prepare tomorrow&apos;s outfits overnight.
           </ThemedText>
           <SmallButton label="Show today's weather" onPress={requestPermission} />
         </>
@@ -122,7 +122,7 @@ function Weather({ forecast: f }: { forecast: Forecast }) {
   );
 }
 
-function SmallButton({ label, onPress }: { label: string; onPress: () => void }) {
+export function SmallButton({ label, onPress }: { label: string; onPress: () => void }) {
   const theme = useTheme();
   return (
     <Pressable

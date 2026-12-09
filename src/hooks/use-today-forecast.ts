@@ -24,6 +24,10 @@ const FORECAST_QUERY = `query TodayForecast($latitude: Float!, $longitude: Float
   }
 }`;
 
+const LOCATION_MUTATION = `mutation UpdateLocation($latitude: Float!, $longitude: Float!) {
+  updateLocation(latitude: $latitude, longitude: $longitude)
+}`;
+
 export type ForecastState =
   | { status: 'loading' }
   /** We haven't asked for location permission yet: explain why before the system prompt. */
@@ -56,6 +60,11 @@ export function useTodayForecast() {
     setState({ status: 'loading' });
     try {
       const { latitude, longitude } = await currentPosition();
+      // the server keeps the last known location for tomorrow's 00:01 outfit suggestions
+      void graphql(async () => (await getCredentials()).accessToken, LOCATION_MUTATION, {
+        latitude,
+        longitude,
+      }).catch((e) => console.warn('Could not save the location', e));
       const { todayForecast } = await graphql<{ todayForecast: Forecast }>(
         async () => (await getCredentials()).accessToken,
         FORECAST_QUERY,
